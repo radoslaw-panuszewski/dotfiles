@@ -1,0 +1,46 @@
+#!/bin/bash
+set -e
+
+# Install the latest patch version of a given JDK major version (Temurin distribution) via SDKMAN.
+#
+# Usage: jdk <major-version>
+# Example: jdk 21
+
+if [ -z "$1" ]; then
+  echo "Usage: jdk <major-version>"
+  echo "Example: jdk 21"
+  exit 1
+fi
+
+MAJOR="$1"
+
+# Source SDKMAN if not already available
+if ! command -v sdk &>/dev/null; then
+  export SDKMAN_DIR="$HOME/.sdkman"
+  if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+    source "$SDKMAN_DIR/bin/sdkman-init.sh"
+  else
+    echo "Error: SDKMAN is not installed. Install it first: https://sdkman.io"
+    exit 1
+  fi
+fi
+
+# Find the latest patch for the requested major version
+LATEST=$(sdk list java 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+-tem' | sort -t. -k1,1n -k2,2n -k3,3n | grep "^${MAJOR}\." | tail -1)
+
+if [ -z "$LATEST" ]; then
+  echo "Error: No Temurin distribution found for Java $MAJOR"
+  exit 1
+fi
+
+echo "Latest Temurin for Java $MAJOR: $LATEST"
+
+# Skip installation if already installed
+if sdk list java 2>/dev/null | grep -q "installed.*${LATEST}\|${LATEST}.*installed"; then
+  echo "Already installed, skipping."
+else
+  sdk install java "$LATEST" < /dev/null
+fi
+
+# Set as current
+sdk use java "$LATEST" < /dev/null

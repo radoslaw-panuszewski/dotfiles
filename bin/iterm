@@ -1,0 +1,18 @@
+#!/bin/bash
+osascript <<EOF
+tell application "iTerm2"
+     if (count of windows) > 0 then
+          tell current window
+               create tab with default profile
+          end tell
+     else
+          create window with default profile
+     end if
+     activate
+     tell current session of current window
+          delay 1
+          write text "cd $PWD"
+          write text "clear"
+      end tell
+end tell
+EOF
