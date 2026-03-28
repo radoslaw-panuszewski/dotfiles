@@ -36,3 +36,4 @@ dotfiles/
 
 - After making any changes to `install.sh` or adding/removing dotfiles, ensure that `uninstall.sh` is updated to reflect those changes. Every action in `install.sh` must have a corresponding reversal in `uninstall.sh`.
 - After modifying the project structure (adding, removing, or renaming files/directories), update the directory structure section in this file.
+- After making changes to dotfiles (adding/removing packages, casks, scripts, or features), update `README.md` if the change affects the "What's included" section or usage instructions.
